@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Banna House — 3D model</title>
+<meta name="theme-color" content="#14130f" />
+<link rel="stylesheet" href="css/site.css?v=11" />
+</head>
+<body class="models-only">
+
+<main id="main">
+
+  <section class="hero" id="top">
+    <canvas id="scene" tabindex="0" aria-label="Interactive three-dimensional model of Banna House. Drag to orbit, scroll to zoom, or press Walk the house to move through the grounds at eye height."></canvas>
+
+    <div class="hero-inner">
+      <div class="hero-actions">
+        <button class="btn btn-light" id="walk" type="button" aria-pressed="false">Walk the house</button>
+      </div>
+    </div>
+
+    <div class="view-bar" role="group" aria-label="Camera views">
+      <button type="button" data-view="front" aria-pressed="true">Front</button>
+      <button type="button" data-view="air" aria-pressed="false">Aerial</button>
+      <button type="button" data-view="street" aria-pressed="false">Street</button>
+      <button type="button" data-view="entry" aria-pressed="false">Entry</button>
+      <button type="button" data-view="rise" aria-pressed="false">From the side</button>
+      <button type="button" data-view="rear" aria-pressed="false">Rear</button>
+    </div>
+    <div class="hero-hud" id="hud" hidden>
+      <span class="hud-keys">W A S D to move · drag to look · Shift to run</span>
+      <span class="hud-guide" id="guide" hidden>In at the gate, then up the drive to the porch</span>
+      <button type="button" id="go">Hold to walk</button>
+      <button type="button" id="leave">Leave walk</button>
+    </div>
+
+    <div class="loading" id="loading"><span>Building the model</span></div>
+  </section>
+
+</main>
+
+<script>
+/* If the model cannot start, say why instead of leaving "Building the model" up. */
+(function () {
+  var loading = document.getElementById('loading');
+  window.bhFail = function (message) {
+    if (window.__bhReady) return;          // once the model runs, a late error must not cover it
+    if (!loading || loading.dataset.state === 'failed') return;
+    loading.dataset.state = 'failed';
+    loading.classList.remove('done');
+    loading.classList.add('failed');
+    loading.innerHTML = '<div class="loading-note">' +
+      '<p>The 3D model could not start.</p>' +
+      '<p class="loading-why"></p>' +
+      '<p class="loading-how">Reload the page. If it fails again, double-click <code>serve.command</code> in this folder and open the address it prints.</p>' +
+      '<button type="button">Reload</button></div>';
+    loading.querySelector('.loading-why').textContent = message || 'Unknown error';
+    loading.querySelector('button').addEventListener('click', function () { location.reload(); });
+  };
+  window.addEventListener('error', function (e) {
+    var where = e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '';
+    window.bhFail((e.message || 'Script error') + where);
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    window.bhFail(String((e.reason && e.reason.message) || e.reason));
+  });
+  setTimeout(function () {
+    if (!window.__bhReady) window.bhFail('The model has not started after 20 seconds.');
+  }, 20000);
+})();
+</script>
+<!-- plain scripts, in order, so the page also opens straight from disk -->
+<script src="vendor/three.js?v=10" onerror="bhFail('vendor/three.js did not load.')"></script>
+<script src="vendor/OrbitControls.js?v=10" onerror="bhFail('vendor/OrbitControls.js did not load.')"></script>
+<script src="js/optimize.js?v=3" onerror="bhFail('js/optimize.js did not load.')"></script>
+<script src="js/model.js?v=48" onerror="bhFail('js/model.js did not load.')"></script>
+<script src="js/main.js?v=26" onerror="bhFail('js/main.js did not load.')"></script>
+</body>
+</html>
